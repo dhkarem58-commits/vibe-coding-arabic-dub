@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>مشغّل الدبلجة العربية — The Ultimate Vibe Coding Tutorial</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171a23;
+      --border: #262b38;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .subtitle-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .sub-ar {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .sub-en {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--muted);
+      direction: ltr;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      justify-content: space-between;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="range"] {
+      width: 115px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    button, select {
+      background: #202534;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .val {
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .hidden { display: none !important; }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>The Ultimate Vibe Coding Tutorial — مدبلج بالعربية (تشكيل كامل • ar-EG-ShakirNeural)</h1>
+      <span class="status" id="statusBadge">جاري التهيئة...</span>
+    </header>
+
+    <div class="player-wrap">
+      <div id="ytPlayer"></div>
+    </div>
+
+    <div class="subtitle-box" id="subBox">
+      <div class="sub-ar" id="subAr">اضغط تشغيل لبدء الدبلجة العربية المتزامنة</div>
+      <div class="sub-en" id="subEn"></div>
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <label>
+          صوت الدبلجة العربية
+          <input type="range" id="dubVol" min="0" max="100" value="100" />
+          <span class="val" id="dubVolVal">100%</span>
+        </label>
+        <label>
+          الصوت الأصلي للفيديو
+          <input type="range" id="ytVol" min="0" max="100" value="12" />
+          <span class="val" id="ytVolVal">12%</span>
+        </label>
+      </div>
+
+      <div class="group">
+        <label>
+          السرعة
+          <select id="rateSelect">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </label>
+
+        <button id="modeBoth" class="active">عربي + إنجليزي</button>
+        <button id="modeAr">عربي فقط</button>
+        <button id="modeOff">إخفاء</button>
+        <button id="resyncBtn">إعادة مزامنة</button>
+      </div>
+    </div>
+
+    <div class="hint">
+      ملاحظة: اضغط تشغيل على الفيديو لتبدأ الدبلجة العربية تلقائيًا، وإذا كنت على الهاتف ولم يبدأ الصوت فانقر «إعادة مزامنة».
+    </div>
+  </div>
+
+  <audio id="dubAudio" preload="metadata" src="The_Ultimate_Vibe_Coding_AR_Dub.mp3"></audio>
+
+  <script>
+    const VIDEO_ID = "XLhdE-qV87E";
+    const DRIFT_THRESHOLD = 0.45;
+    let lastSeekAt = 0;
+
+    let ytPlayer = null;
+    let segments = [];
+    let subMode = "both";
+    let lastSegIdx = -1;
+
+    const dubAudio = document.getElementById("dubAudio");
+    const statusBadge = document.getElementById("statusBadge");
+    const subBox = document.getElementById("subBox");
+    const subAr = document.getElementById("subAr");
+    const subEn = document.getElementById("subEn");
+    const dubVol = document.getElementById("dubVol");
+    const dubVolVal = document.getElementById("dubVolVal");
+    const ytVol = document.getElementById("ytVol");
+    const ytVolVal = document.getElementById("ytVolVal");
+    const rateSelect = document.getElementById("rateSelect");
+
+    fetch("segments_web.json")
+      .then((r) => r.json())
+      .then((data) => {
+        segments = data;
+        setStatus("تم تحميل الترجمة (" + segments.length + " فقرة)");
+      })
+      .catch(() => setStatus("تعذّر تحميل ملف الترجمة"));
+
+    function setStatus(msg) {
+      statusBadge.textContent = msg;
+    }
+
+    function applyVolumes() {
+      const dv = Number(dubVol.value);
+      const yv = Number(ytVol.value);
+      dubAudio.volume = dv / 100;
+      dubVolVal.textContent = dv + "%";
+      ytVolVal.textContent = yv + "%";
+      if (ytPlayer && typeof ytPlayer.setVolume === "function") {
+        ytPlayer.setVolume(yv);
+        if (yv === 0) ytPlayer.mute();
+        else ytPlayer.unMute();
+      }
+    }
+
+    dubVol.addEventListener("input", applyVolumes);
+    ytVol.addEventListener("input", applyVolumes);
+
+    rateSelect.addEventListener("change", () => {
+      const rate = Number(rateSelect.value);
+      dubAudio.playbackRate = rate;
+      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        ytPlayer.setPlaybackRate(rate);
+      }
+    });
+
+    function setSubMode(mode) {
+      subMode = mode;
+      document.getElementById("modeBoth").classList.toggle("active", mode === "both");
+      document.getElementById("modeAr").classList.toggle("active", mode === "ar");
+      document.getElementById("modeOff").classList.toggle("active", mode === "off");
+      subBox.classList.toggle("hidden", mode === "off");
+      subEn.classList.toggle("hidden", mode !== "both");
+    }
+
+    document.getElementById("modeBoth").addEventListener("click", () => setSubMode("both"));
+    document.getElementById("modeAr").addEventListener("click", () => setSubMode("ar"));
+    document.getElementById("modeOff").addEventListener("click", () => setSubMode("off"));
+
+    document.getElementById("resyncBtn").addEventListener("click", () => {
+      if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+        dubAudio.play().catch(() => {});
+      }
+      if (!ytPlayer) return;
+      const t = ytPlayer.getCurrentTime();
+      dubAudio.currentTime = Math.max(0, t);
+      setStatus("تمت إعادة المزامنة عند " + formatTime(t));
+    });
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+    }
+
+    function findSegment(timeMs) {
+      let lo = 0, hi = segments.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const s = segments[mid];
+        if (timeMs < s.start_ms) hi = mid - 1;
+        else if (timeMs > s.end_ms) lo = mid + 1;
+        else return mid;
+      }
+      return -1;
+    }
+
+    function seekDub(targetSec) {
+      const clamped = Math.max(0, Math.min(targetSec, dubAudio.duration || targetSec));
+      if (dubAudio.seeking) return;
+      if (Date.now() - lastSeekAt < 250) return;
+      lastSeekAt = Date.now();
+      dubAudio.currentTime = clamped;
+    }
+
+    function syncTick() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
+      const state = ytPlayer.getPlayerState();
+      const ytTime = ytPlayer.getCurrentTime() || 0;
+
+      if (state === YT.PlayerState.PLAYING) {
+        const drift = Math.abs(ytTime - dubAudio.currentTime);
+        if (drift > DRIFT_THRESHOLD) {
+          seekDub(ytTime);
+        }
+        if (dubAudio.paused && !dubAudio.seeking) {
+          dubAudio.play().catch(() => setStatus("انقر على الصفحة لتفعيل الصوت"));
+        }
+        setStatus("يعمل • متزامن (" + formatTime(ytTime) + ")");
+      } else if (state === YT.PlayerState.PAUSED || state === YT.PlayerState.BUFFERING || state === YT.PlayerState.ENDED) {
+        if (!dubAudio.paused) dubAudio.pause();
+        if (state === YT.PlayerState.PAUSED) {
+          if (Math.abs(ytTime - dubAudio.currentTime) > DRIFT_THRESHOLD) {
+            seekDub(ytTime);
+          }
+          setStatus("متوقف مؤقتًا (" + formatTime(ytTime) + ")");
+        }
+      }
+
+      if (segments.length && subMode !== "off") {
+        const idx = findSegment(ytTime * 1000);
+        if (idx !== lastSegIdx) {
+          lastSegIdx = idx;
+          if (idx >= 0) {
+            subAr.textContent = segments[idx].text_ar;
+            subEn.textContent = segments[idx].text_en;
+          } else {
+            subAr.textContent = "";
+            subEn.textContent = "";
+          }
+        }
+      }
+    }
+
+    setInterval(syncTick, 200);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("ytPlayer", {
+        videoId: VIDEO_ID,
+        playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 0 },
+        events: {
+          onReady: () => {
+            applyVolumes();
+            setStatus("جاهز للتشغيل");
+          },
+          onStateChange: () => syncTick(),
+          onPlaybackRateChange: (e) => {
+            dubAudio.playbackRate = e.data;
+            rateSelect.value = String(e.data);
+          },
+        },
+      });
+    };
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  </script>
+</body>
+</html>
